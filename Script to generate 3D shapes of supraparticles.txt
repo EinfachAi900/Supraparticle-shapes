@@ -1,0 +1,781 @@
+#!/usr/bin/env python
+# coding: utf-8
+
+# In[184]:
+
+
+#better shaped supapartciles
+import numpy as np
+from mayavi import mlab
+
+# Parameters
+num_particles = 50000  # Total number of particles (includes both nanoparticles and aggregates)
+mean_nano_size = 185  # Mean size for nanoparticles (in nm)
+std_nano_size = 50    # Standard deviation for nanoparticle size
+min_nano_size = 150   # Minimum nanoparticle size (in nm)
+max_nano_size = 250   # Maximum nanoparticle size (in nm)
+
+mean_agg_size = 200   # Mean size for aggregates (in nm)
+std_agg_size = 50     # Standard deviation for aggregate size
+min_agg_size = 200    # Minimum aggregate size (in nm)
+max_agg_size = 545    # Maximum aggregate size (in nm)
+
+num_aggregates = 300  # Number of aggregates
+num_nanoparticles = num_particles - num_aggregates  # Remaining particles are individual nanoparticles
+
+loose_clustering_factor_center = 0.25  # Looser clustering for aggregates in the center
+clustering_factor_outer = 0.08  # Looser clustering for nanoparticles in the outer space
+
+# Step 1: Define a single agglomerate center in 3D space
+agglomerate_center = np.array([5, 5, 5])  # Center of the agglomerate
+
+# Step 2: Assign particles to the agglomerate with different clustering factors
+x = []
+y = []
+z = []
+sizes = []
+
+# Function to create clusters of 2-3 nanoparticles to simulate aggregates
+def create_aggregate(center, aggregate_size, clustering_factor):
+    num_in_aggregate = np.random.randint(2, 4)  # 2-3 particles in an aggregate
+    agg_x = []
+    agg_y = []
+    agg_z = []
+    for _ in range(num_in_aggregate):
+        agg_x.append(center[0] + np.random.normal(0, clustering_factor))
+        agg_y.append(center[1] + np.random.normal(0, clustering_factor))
+        agg_z.append(center[2] + np.random.normal(0, clustering_factor))
+    return np.array(agg_x), np.array(agg_y), np.array(agg_z), np.full(num_in_aggregate, aggregate_size / 1000)
+
+# Generate aggregates (clusters of 2-3 particles) more loosely clustered around the center
+for i in range(num_aggregates):
+    agg_size = np.random.normal(mean_agg_size, std_agg_size)
+    agg_size = np.clip(agg_size, min_agg_size, max_agg_size)
+    
+    # Randomly position each aggregate center loosely around the agglomerate center
+    agg_center = agglomerate_center + np.random.normal(0, loose_clustering_factor_center * 2, 3)
+    agg_x, agg_y, agg_z, agg_sizes = create_aggregate(agg_center, agg_size, loose_clustering_factor_center)
+    
+    x.extend(agg_x)
+    y.extend(agg_y)
+    z.extend(agg_z)
+    sizes.extend(agg_sizes)
+
+# Generate individual nanoparticles further from the center (outer space)
+nano_x = agglomerate_center[0] + np.random.normal(0, clustering_factor_outer * 5, num_nanoparticles)
+nano_y = agglomerate_center[1] + np.random.normal(0, clustering_factor_outer * 5, num_nanoparticles)
+nano_z = agglomerate_center[2] + np.random.normal(0, clustering_factor_outer * 5, num_nanoparticles)
+
+# Generate nanoparticle sizes
+nano_sizes = np.random.normal(mean_nano_size, std_nano_size, num_nanoparticles)
+nano_sizes = np.clip(nano_sizes, min_nano_size, max_nano_size)
+nano_sizes_microns = nano_sizes / 1000  # Convert from nm to microns
+
+# Add nanoparticle positions and sizes to the list
+x.extend(nano_x)
+y.extend(nano_y)
+z.extend(nano_z)
+sizes.extend(nano_sizes_microns)
+
+# Convert lists to numpy arrays for visualization
+x = np.array(x)
+y = np.array(y)
+z = np.array(z)
+sizes = np.array(sizes)
+
+# Step 4: Visualize the agglomerate with aggregates in the center and nanoparticles on the outer space
+mlab.points3d(x, y, z, sizes, scale_factor=1.0, mode='sphere')
+
+# Add axes for 3D orientation
+mlab.axes()
+
+# Show the visualization
+mlab.show()
+
+
+# In[221]:
+
+
+# To generate random shaped agglomerates
+
+import numpy as np
+from mayavi import mlab
+
+# Parameters
+num_aggregates = 300  # Number of aggregates
+num_nanoparticles = 10000  # Increased number of nanoparticles around the periphery
+
+mean_nano_size = 185  # Mean size for nanoparticles (in nm)
+std_nano_size = 70    # Standard deviation for nanoparticle size
+min_nano_size = 80   # Minimum nanoparticle size (in nm)
+max_nano_size = 250   # Maximum nanoparticle size (in nm)
+
+mean_agg_size = 545   # Mean size for aggregates (in nm)
+std_agg_size = 30     # Standard deviation for aggregate size
+min_agg_size = 200    # Minimum aggregate size (in nm)
+max_agg_size = 700   # Maximum aggregate size (in nm)
+
+# Clustering factors
+clustering_factor = 0.25  # Controls how tightly aggregates cluster around the center
+outer_scaling_factor = 2.8  # Controls how far out the nanoparticles are positioned
+
+# Step 1: Define a single agglomerate center in 3D space
+agglomerate_center = np.array([5, 5, 5])  # Center of the agglomerate
+
+# Step 2: Assign all particles to the agglomerate and position them around the center
+x = []
+y = []
+z = []
+sizes = []
+
+# Function to create clusters of 2-3 nanoparticles to simulate aggregates
+def create_aggregate(center, aggregate_size):
+    num_in_aggregate = np.random.randint(2, 5)  # 2-3 particles in an aggregate
+    agg_x = []
+    agg_y = []
+    agg_z = []
+    for _ in range(num_in_aggregate):
+        agg_x.append(center[0] + np.random.normal(0, clustering_factor))
+        agg_y.append(center[1] + np.random.normal(0, clustering_factor))
+        agg_z.append(center[2] + np.random.normal(0, clustering_factor))
+    return np.array(agg_x), np.array(agg_y), np.array(agg_z), np.full(num_in_aggregate, aggregate_size / 1000)
+
+# Generate aggregates (clusters of 2-3 particles) around the center
+for i in range(num_aggregates):
+    agg_size = np.random.normal(mean_agg_size, std_agg_size)
+    agg_size = np.clip(agg_size, min_agg_size, max_agg_size)
+    
+    # Randomly position each aggregate center around the agglomerate center
+    agg_center = agglomerate_center + np.random.normal(0, clustering_factor * 3, 3)
+    agg_x, agg_y, agg_z, agg_sizes = create_aggregate(agg_center, agg_size)
+    
+    x.extend(agg_x)
+    y.extend(agg_y)
+    z.extend(agg_z)
+    sizes.extend(agg_sizes)
+
+# Generate individual nanoparticles on the periphery (farther from the center)
+nano_x = agglomerate_center[0] + np.random.normal(0, clustering_factor * outer_scaling_factor, num_nanoparticles)
+nano_y = agglomerate_center[1] + np.random.normal(0, clustering_factor * outer_scaling_factor, num_nanoparticles)
+nano_z = agglomerate_center[2] + np.random.normal(0, clustering_factor * outer_scaling_factor, num_nanoparticles)
+
+# Generate nanoparticle sizes
+nano_sizes = np.random.normal(mean_nano_size, std_nano_size, num_nanoparticles)
+nano_sizes = np.clip(nano_sizes, min_nano_size, max_nano_size)
+nano_sizes_microns = nano_sizes / 1000  # Convert from nm to microns
+
+# Add nanoparticle positions and sizes to the list
+x.extend(nano_x)
+y.extend(nano_y)
+z.extend(nano_z)
+sizes.extend(nano_sizes_microns)
+
+# Convert lists to numpy arrays for visualization
+x = np.array(x)
+y = np.array(y)
+z = np.array(z)
+sizes = np.array(sizes)
+
+# Step 4: Visualize the agglomerate with mixed nanoparticles and aggregates
+mlab.points3d(x, y, z, sizes, scale_factor=1.0, mode='sphere')
+
+# Add axes for 3D orientation
+mlab.axes()
+
+# Show the visualization
+mlab.show()
+
+
+# In[210]:
+
+
+#spherical supraparticle with many small particles on surface-------> potential for Size paper
+import numpy as np
+from mayavi import mlab
+
+# Parameters
+num_particles =  8000  # Total number of particles (includes both nanoparticles and aggregates)
+mean_nano_size = 185  # Mean size for nanoparticles (in nm)
+std_nano_size = 70   # Standard deviation for nanoparticle size
+min_nano_size = 150   # Minimum nanoparticle size (in nm)
+max_nano_size = 250   # Maximum nanoparticle size (in nm)
+
+mean_agg_size = 500   # Mean size for aggregates (in nm)
+std_agg_size = 0     # Standard deviation for aggregate size
+min_agg_size = 50    # Minimum aggregate size (in nm)
+max_agg_size = 80   # Maximum aggregate size (in nm)
+
+num_aggregates = 0  # Number of aggregates
+num_nanoparticles = num_particles - num_aggregates  # Remaining particles are individual nanoparticles
+
+loose_clustering_factor_center = 1.0  # Looser clustering for aggregates in the center
+clustering_factor_outer = 2.3  # Looser clustering for nanoparticles in the outer space
+
+# Shape of the final agglomerate ('sphere', 'ellipsoid', 'cube')
+agglomerate_shape = 'ellipsoid'  # Options: 'sphere', 'ellipsoid', 'cube'
+scale_factors = (1, 1, 1)  # Only for ellipsoid; scaling factors for x, y, z axes
+
+# Step 1: Define a single agglomerate center in 3D space
+agglomerate_center = np.array([5, 5, 5])  # Center of the agglomerate
+
+# Step 2: Assign particles to the agglomerate with different clustering factors
+x = []
+y = []
+z = []
+sizes = []
+
+# Function to create clusters of 2-3 nanoparticles to simulate aggregates
+def create_aggregate(center, aggregate_size, clustering_factor):
+    num_in_aggregate = np.random.randint(2, 3)  # 2-3 particles in an aggregate
+    agg_x = []
+    agg_y = []
+    agg_z = []
+    for _ in range(num_in_aggregate):
+        agg_x.append(center[0] + np.random.normal(0, clustering_factor))
+        agg_y.append(center[1] + np.random.normal(0, clustering_factor))
+        agg_z.append(center[2] + np.random.normal(0, clustering_factor))
+    return np.array(agg_x), np.array(agg_y), np.array(agg_z), np.full(num_in_aggregate, aggregate_size / 1000)
+
+# Function to generate a random position based on the final agglomerate shape
+def generate_position_in_shape(shape, scale_factors):
+    if shape == 'sphere':
+        # Generate random points within a sphere
+        theta = np.random.uniform(0, 2 * np.pi)
+        phi = np.random.uniform(0, np.pi)
+        r = np.random.uniform(0, 1) ** (1/3)  # Uniform distribution in spherical volume
+        return np.array([r * np.sin(phi) * np.cos(theta),
+                         r * np.sin(phi) * np.sin(theta),
+                         r * np.cos(phi)])
+    elif shape == 'ellipsoid':
+        # Generate random points within an ellipsoid
+        theta = np.random.uniform(0, 2 * np.pi)
+        phi = np.random.uniform(0, np.pi)
+        r = np.random.uniform(0, 1) ** (1/3)
+        return np.array([scale_factors[0] * r * np.sin(phi) * np.cos(theta),
+                         scale_factors[1] * r * np.sin(phi) * np.sin(theta),
+                         scale_factors[2] * r * np.cos(phi)])
+    elif shape == 'cube':
+        # Generate random points within a cube
+        return np.random.uniform(-1, 1, 3)
+
+# Generate aggregates (clusters of 2-3 particles) more loosely clustered around the center
+for i in range(num_aggregates):
+    agg_size = np.random.normal(mean_agg_size, std_agg_size)
+    agg_size = np.clip(agg_size, min_agg_size, max_agg_size)
+    
+    # Randomly position each aggregate center according to the agglomerate shape
+    shape_position = generate_position_in_shape(agglomerate_shape, scale_factors)
+    agg_center = agglomerate_center + loose_clustering_factor_center * shape_position
+    agg_x, agg_y, agg_z, agg_sizes = create_aggregate(agg_center, agg_size, loose_clustering_factor_center)
+    
+    x.extend(agg_x)
+    y.extend(agg_y)
+    z.extend(agg_z)
+    sizes.extend(agg_sizes)
+
+# Generate individual nanoparticles further from the center (outer space)
+for i in range(num_nanoparticles):
+    shape_position = generate_position_in_shape(agglomerate_shape, scale_factors)
+    nano_x = agglomerate_center[0] + clustering_factor_outer * shape_position[0]
+    nano_y = agglomerate_center[1] + clustering_factor_outer * shape_position[1]
+    nano_z = agglomerate_center[2] + clustering_factor_outer * shape_position[2]
+    
+    # Generate nanoparticle size
+    nano_size = np.random.normal(mean_nano_size, std_nano_size)
+    nano_size = np.clip(nano_size, min_nano_size, max_nano_size) / 1000  # Convert nm to microns
+    
+    x.append(nano_x)
+    y.append(nano_y)
+    z.append(nano_z)
+    sizes.append(nano_size)
+
+# Convert lists to numpy arrays for visualization
+x = np.array(x)
+y = np.array(y)
+z = np.array(z)
+sizes = np.array(sizes)
+
+# Step 4: Visualize the agglomerate with aggregates in the center and nanoparticles on the outer space
+mlab.points3d(x, y, z, sizes, scale_factor=1.0, mode='sphere')
+
+# Add axes for 3D orientation
+mlab.axes()
+
+# Show the visualization
+mlab.show()
+
+
+# In[179]:
+
+
+#name it-------> potential for Size paper
+import numpy as np
+from mayavi import mlab
+
+# Parameters
+num_particles =  8000  # Total number of particles (includes both nanoparticles and aggregates)
+mean_nano_size = 150  # Mean size for nanoparticles (in nm)
+std_nano_size = 70   # Standard deviation for nanoparticle size
+min_nano_size = 150   # Minimum nanoparticle size (in nm)
+max_nano_size = 545   # Maximum nanoparticle size (in nm)
+
+mean_agg_size = 500   # Mean size for aggregates (in nm)
+std_agg_size = 0     # Standard deviation for aggregate size
+min_agg_size = 50    # Minimum aggregate size (in nm)
+max_agg_size = 80   # Maximum aggregate size (in nm)
+
+num_aggregates = 0  # Number of aggregates
+num_nanoparticles = num_particles - num_aggregates  # Remaining particles are individual nanoparticles
+
+loose_clustering_factor_center = 1.0  # Looser clustering for aggregates in the center
+clustering_factor_outer = 2.3  # Looser clustering for nanoparticles in the outer space
+
+# Shape of the final agglomerate ('sphere', 'ellipsoid', 'cube')
+agglomerate_shape = 'ellipsoid'  # Options: 'sphere', 'ellipsoid', 'cube'
+scale_factors = (1.0, 0.7, 0.8)  # Only for ellipsoid; scaling factors for x, y, z axes
+
+# Step 1: Define a single agglomerate center in 3D space
+agglomerate_center = np.array([5, 5, 5])  # Center of the agglomerate
+
+# Step 2: Assign particles to the agglomerate with different clustering factors
+x = []
+y = []
+z = []
+sizes = []
+
+# Function to create clusters of 2-3 nanoparticles to simulate aggregates
+def create_aggregate(center, aggregate_size, clustering_factor):
+    num_in_aggregate = np.random.randint(2, 3)  # 2-3 particles in an aggregate
+    agg_x = []
+    agg_y = []
+    agg_z = []
+    for _ in range(num_in_aggregate):
+        agg_x.append(center[0] + np.random.normal(0, clustering_factor))
+        agg_y.append(center[1] + np.random.normal(0, clustering_factor))
+        agg_z.append(center[2] + np.random.normal(0, clustering_factor))
+    return np.array(agg_x), np.array(agg_y), np.array(agg_z), np.full(num_in_aggregate, aggregate_size / 1000)
+
+# Function to generate a random position based on the final agglomerate shape
+def generate_position_in_shape(shape, scale_factors):
+    if shape == 'sphere':
+        # Generate random points within a sphere
+        theta = np.random.uniform(0, 2 * np.pi)
+        phi = np.random.uniform(0, np.pi)
+        r = np.random.uniform(0, 1) ** (1/3)  # Uniform distribution in spherical volume
+        return np.array([r * np.sin(phi) * np.cos(theta),
+                         r * np.sin(phi) * np.sin(theta),
+                         r * np.cos(phi)])
+    elif shape == 'ellipsoid':
+        # Generate random points within an ellipsoid
+        theta = np.random.uniform(0, 2 * np.pi)
+        phi = np.random.uniform(0, np.pi)
+        r = np.random.uniform(0, 1) ** (1/3)
+        return np.array([scale_factors[0] * r * np.sin(phi) * np.cos(theta),
+                         scale_factors[1] * r * np.sin(phi) * np.sin(theta),
+                         scale_factors[2] * r * np.cos(phi)])
+    elif shape == 'cube':
+        # Generate random points within a cube
+        return np.random.uniform(-1, 1, 3)
+
+# Generate aggregates (clusters of 2-3 particles) more loosely clustered around the center
+for i in range(num_aggregates):
+    agg_size = np.random.normal(mean_agg_size, std_agg_size)
+    agg_size = np.clip(agg_size, min_agg_size, max_agg_size)
+    
+    # Randomly position each aggregate center according to the agglomerate shape
+    shape_position = generate_position_in_shape(agglomerate_shape, scale_factors)
+    agg_center = agglomerate_center + loose_clustering_factor_center * shape_position
+    agg_x, agg_y, agg_z, agg_sizes = create_aggregate(agg_center, agg_size, loose_clustering_factor_center)
+    
+    x.extend(agg_x)
+    y.extend(agg_y)
+    z.extend(agg_z)
+    sizes.extend(agg_sizes)
+
+# Generate individual nanoparticles further from the center (outer space)
+for i in range(num_nanoparticles):
+    shape_position = generate_position_in_shape(agglomerate_shape, scale_factors)
+    nano_x = agglomerate_center[0] + clustering_factor_outer * shape_position[0]
+    nano_y = agglomerate_center[1] + clustering_factor_outer * shape_position[1]
+    nano_z = agglomerate_center[2] + clustering_factor_outer * shape_position[2]
+    
+    # Generate nanoparticle size
+    nano_size = np.random.normal(mean_nano_size, std_nano_size)
+    nano_size = np.clip(nano_size, min_nano_size, max_nano_size) / 1000  # Convert nm to microns
+    
+    x.append(nano_x)
+    y.append(nano_y)
+    z.append(nano_z)
+    sizes.append(nano_size)
+
+# Convert lists to numpy arrays for visualization
+x = np.array(x)
+y = np.array(y)
+z = np.array(z)
+sizes = np.array(sizes)
+
+# Step 4: Visualize the agglomerate with aggregates in the center and nanoparticles on the outer space
+mlab.points3d(x, y, z, sizes, scale_factor=1.0, mode='sphere')
+
+# Add axes for 3D orientation
+mlab.axes()
+
+# Show the visualization
+mlab.show()
+
+
+# In[182]:
+
+
+#Eliptical shape many small particles on surface-------> potential for Size paper
+import numpy as np
+from mayavi import mlab
+
+# Parameters
+num_particles =  8000  # Total number of particles (includes both nanoparticles and aggregates)
+mean_nano_size = 150  # Mean size for nanoparticles (in nm)
+std_nano_size = 70   # Standard deviation for nanoparticle size
+min_nano_size = 150   # Minimum nanoparticle size (in nm)
+max_nano_size = 545   # Maximum nanoparticle size (in nm)
+
+mean_agg_size = 500   # Mean size for aggregates (in nm)
+std_agg_size = 0     # Standard deviation for aggregate size
+min_agg_size = 200    # Minimum aggregate size (in nm)
+max_agg_size = 500   # Maximum aggregate size (in nm)
+
+num_aggregates = 30  # Number of aggregates
+num_nanoparticles = num_particles - num_aggregates  # Remaining particles are individual nanoparticles
+
+loose_clustering_factor_center = 1.0  # Looser clustering for aggregates in the center
+clustering_factor_outer = 2.7  # Looser clustering for nanoparticles in the outer space
+
+# Shape of the final agglomerate ('sphere', 'ellipsoid', 'cube')
+agglomerate_shape = 'ellipsoid'  # Options: 'sphere', 'ellipsoid', 'cube'
+scale_factors = (1.0, 1.0, 1.0)  # Only for ellipsoid; scaling factors for x, y, z axes
+
+# Step 1: Define a single agglomerate center in 3D space
+agglomerate_center = np.array([5, 5, 5])  # Center of the agglomerate
+
+# Step 2: Assign particles to the agglomerate with different clustering factors
+x = []
+y = []
+z = []
+sizes = []
+
+# Function to create clusters of 2-3 nanoparticles to simulate aggregates
+def create_aggregate(center, aggregate_size, clustering_factor):
+    num_in_aggregate = np.random.randint(2, 3)  # 2-3 particles in an aggregate
+    agg_x = []
+    agg_y = []
+    agg_z = []
+    for _ in range(num_in_aggregate):
+        agg_x.append(center[0] + np.random.normal(0, clustering_factor))
+        agg_y.append(center[1] + np.random.normal(0, clustering_factor))
+        agg_z.append(center[2] + np.random.normal(0, clustering_factor))
+    return np.array(agg_x), np.array(agg_y), np.array(agg_z), np.full(num_in_aggregate, aggregate_size / 1000)
+
+# Function to generate a random position based on the final agglomerate shape
+def generate_position_in_shape(shape, scale_factors):
+    if shape == 'sphere':
+        # Generate random points within a sphere
+        theta = np.random.uniform(0, 2 * np.pi)
+        phi = np.random.uniform(0, np.pi)
+        r = np.random.uniform(0, 1) ** (1/3)  # Uniform distribution in spherical volume
+        return np.array([r * np.sin(phi) * np.cos(theta),
+                         r * np.sin(phi) * np.sin(theta),
+                         r * np.cos(phi)])
+    elif shape == 'ellipsoid':
+        # Generate random points within an ellipsoid
+        theta = np.random.uniform(0, 2 * np.pi)
+        phi = np.random.uniform(0, np.pi)
+        r = np.random.uniform(0, 1) ** (1/3)
+        return np.array([scale_factors[0] * r * np.sin(phi) * np.cos(theta),
+                         scale_factors[1] * r * np.sin(phi) * np.sin(theta),
+                         scale_factors[2] * r * np.cos(phi)])
+    elif shape == 'cube':
+        # Generate random points within a cube
+        return np.random.uniform(-1, 1, 3)
+
+# Generate aggregates (clusters of 2-3 particles) more loosely clustered around the center
+for i in range(num_aggregates):
+    agg_size = np.random.normal(mean_agg_size, std_agg_size)
+    agg_size = np.clip(agg_size, min_agg_size, max_agg_size)
+    
+    # Randomly position each aggregate center according to the agglomerate shape
+    shape_position = generate_position_in_shape(agglomerate_shape, scale_factors)
+    agg_center = agglomerate_center + loose_clustering_factor_center * shape_position
+    agg_x, agg_y, agg_z, agg_sizes = create_aggregate(agg_center, agg_size, loose_clustering_factor_center)
+    
+    x.extend(agg_x)
+    y.extend(agg_y)
+    z.extend(agg_z)
+    sizes.extend(agg_sizes)
+
+# Generate individual nanoparticles further from the center (outer space)
+for i in range(num_nanoparticles):
+    shape_position = generate_position_in_shape(agglomerate_shape, scale_factors)
+    nano_x = agglomerate_center[0] + clustering_factor_outer * shape_position[0]
+    nano_y = agglomerate_center[1] + clustering_factor_outer * shape_position[1]
+    nano_z = agglomerate_center[2] + clustering_factor_outer * shape_position[2]
+    
+    # Generate nanoparticle size
+    nano_size = np.random.normal(mean_nano_size, std_nano_size)
+    nano_size = np.clip(nano_size, min_nano_size, max_nano_size) / 1000  # Convert nm to microns
+    
+    x.append(nano_x)
+    y.append(nano_y)
+    z.append(nano_z)
+    sizes.append(nano_size)
+
+# Convert lists to numpy arrays for visualization
+x = np.array(x)
+y = np.array(y)
+z = np.array(z)
+sizes = np.array(sizes)
+
+# Step 4: Visualize the agglomerate with aggregates in the center and nanoparticles on the outer space
+mlab.points3d(x, y, z, sizes, scale_factor=1.0, mode='sphere')
+
+# Add axes for 3D orientation
+mlab.axes()
+
+# Show the visualization
+mlab.show()
+
+
+# In[245]:
+
+
+#use for size paper
+import numpy as np
+from mayavi import mlab
+
+# Parameters
+num_aggregates = 100  # Number of aggregates
+num_nanoparticles = 12000  # Increased number of nanoparticles around the periphery
+
+mean_nano_size = 185  # Mean size for nanoparticles (in nm)
+std_nano_size = 70    # Standard deviation for nanoparticle size
+min_nano_size = 80    # Minimum nanoparticle size (in nm)
+max_nano_size = 250   # Maximum nanoparticle size (in nm)
+
+mean_agg_size = 400   # Mean size for aggregates (in nm)
+std_agg_size = 70     # Standard deviation for aggregate size
+min_agg_size = 200    # Minimum aggregate size (in nm)
+max_agg_size = 700    # Maximum aggregate size (in nm)
+
+# Clustering factors
+clustering_factor = 0.7  # Controls how tightly particles cluster around the center
+outer_scaling_factor = 1.0  # Controls how far out the nanoparticles are positioned
+
+# Shape control factors for the agglomerate
+scale_x = 0.5  # Scaling factor for x-axis
+scale_y = 0.7  # Scaling factor for y-axis
+scale_z = 1.0  # Scaling factor for z-axis (elongates along z-axis)
+
+# Step 1: Define a single agglomerate center in 3D space
+agglomerate_center = np.array([5, 5, 5])  # Center of the agglomerate
+
+# Step 2: Assign all particles to the agglomerate and position them around the center
+x = []
+y = []
+z = []
+sizes = []
+
+# Function to create clusters of 2-3 nanoparticles to simulate aggregates
+def create_aggregate(center, aggregate_size):
+    num_in_aggregate = np.random.randint(2, 5)  # 2-3 particles in an aggregate
+    agg_x = []
+    agg_y = []
+    agg_z = []
+    for _ in range(num_in_aggregate):
+        agg_x.append(center[0] + np.random.normal(0, clustering_factor))
+        agg_y.append(center[1] + np.random.normal(0, clustering_factor))
+        agg_z.append(center[2] + np.random.normal(0, clustering_factor))
+    return np.array(agg_x), np.array(agg_y), np.array(agg_z), np.full(num_in_aggregate, aggregate_size / 1000)
+
+# Generate aggregates (clusters of 2-3 particles) around the center
+for i in range(num_aggregates):
+    agg_size = np.random.normal(mean_agg_size, std_agg_size)
+    agg_size = np.clip(agg_size, min_agg_size, max_agg_size)
+    
+    # Randomly position each aggregate center around the agglomerate center
+    agg_x, agg_y, agg_z, agg_sizes = create_aggregate(agglomerate_center, agg_size)
+    
+    # Apply scaling to the positions for changing the shape of the agglomerate
+    agg_x = agg_x * scale_x
+    agg_y = agg_y * scale_y
+    agg_z = agg_z * scale_z
+    
+    x.extend(agg_x)
+    y.extend(agg_y)
+    z.extend(agg_z)
+    sizes.extend(agg_sizes)
+
+# Step 3: Generate individual nanoparticles around the same agglomerate center
+nano_x = agglomerate_center[0] + np.random.normal(0, clustering_factor * outer_scaling_factor, num_nanoparticles)
+nano_y = agglomerate_center[1] + np.random.normal(0, clustering_factor * outer_scaling_factor, num_nanoparticles)
+nano_z = agglomerate_center[2] + np.random.normal(0, clustering_factor * outer_scaling_factor, num_nanoparticles)
+
+# Apply scaling to nanoparticle positions to keep consistent shape modification
+nano_x = nano_x * scale_x
+nano_y = nano_y * scale_y
+nano_z = nano_z * scale_z
+
+# Generate nanoparticle sizes
+nano_sizes = np.random.normal(mean_nano_size, std_nano_size, num_nanoparticles)
+nano_sizes = np.clip(nano_sizes, min_nano_size, max_nano_size)
+nano_sizes_microns = nano_sizes / 1000  # Convert from nm to microns
+
+# Add nanoparticle positions and sizes to the list
+x.extend(nano_x)
+y.extend(nano_y)
+z.extend(nano_z)
+sizes.extend(nano_sizes_microns)
+
+# Convert lists to numpy arrays for visualization
+x = np.array(x)
+y = np.array(y)
+z = np.array(z)
+sizes = np.array(sizes)
+
+# Step 4: Visualize the agglomerate with mixed nanoparticles and aggregates
+mlab.points3d(x, y, z, sizes, scale_factor=1.0, mode='sphere')
+
+# Add axes for 3D orientation
+mlab.axes()
+
+# Show the visualization
+mlab.show()
+
+
+# In[249]:
+
+
+import numpy as np
+from mayavi import mlab
+
+# Parameters
+num_aggregates = 100  # Number of aggregates
+num_nanoparticles = 12000  # Number of nanoparticles around the periphery
+
+mean_nano_size = 185  # Mean size for nanoparticles (in nm)
+std_nano_size = 70    # Standard deviation for nanoparticle size
+min_nano_size = 80    # Minimum nanoparticle size (in nm)
+max_nano_size = 250   # Maximum nanoparticle size (in nm)
+
+mean_agg_size = 400   # Mean size for aggregates (in nm)
+std_agg_size = 70     # Standard deviation for aggregate size
+min_agg_size = 200    # Minimum aggregate size (in nm)
+max_agg_size = 700    # Maximum aggregate size (in nm)
+
+# Clustering factors
+clustering_factor = 0.7  # Controls how tightly particles cluster around the center
+outer_scaling_factor = 1.0  # Controls how far out the nanoparticles are positioned
+
+# Shape control factors for the agglomerate
+scale_x = 0.5  # Scaling factor for x-axis
+scale_y = 0.7  # Scaling factor for y-axis
+scale_z = 1.0  # Scaling factor for z-axis
+
+# Step 1: Define a single agglomerate center in 3D space
+agglomerate_center = np.array([5, 5, 5])  # Center of the agglomerate
+
+# Function to perturb spherical particles to give them a subrounded shape
+def perturb_position(x, y, z, perturbation_factor=0.05):
+    perturb_x = x + np.random.normal(0, perturbation_factor, x.shape)
+    perturb_y = y + np.random.normal(0, perturbation_factor, y.shape)
+    perturb_z = z + np.random.normal(0, perturbation_factor, z.shape)
+    return perturb_x, perturb_y, perturb_z
+
+# Function to create clusters of 2-3 nanoparticles to simulate aggregates
+def create_aggregate(center, aggregate_size, perturbation_factor):
+    num_in_aggregate = np.random.randint(2, 5)  # 2-3 particles in an aggregate
+    agg_x = []
+    agg_y = []
+    agg_z = []
+    for _ in range(num_in_aggregate):
+        agg_x.append(center[0] + np.random.normal(0, clustering_factor))
+        agg_y.append(center[1] + np.random.normal(0, clustering_factor))
+        agg_z.append(center[2] + np.random.normal(0, clustering_factor))
+    agg_x, agg_y, agg_z = np.array(agg_x), np.array(agg_y), np.array(agg_z)
+    # Apply perturbation to make them subrounded with varying degrees
+    agg_x, agg_y, agg_z = perturb_position(agg_x, agg_y, agg_z, perturbation_factor)
+    return agg_x, agg_y, agg_z, np.full(num_in_aggregate, aggregate_size / 1000)
+
+# List of perturbation levels
+perturbation_levels = [0.05, 0.1, 0.15]  # Different levels of perturbation
+
+# Loop through each perturbation level to generate and display images
+for perturbation_factor in perturbation_levels:
+    # Clear previous data for each iteration
+    x = []
+    y = []
+    z = []
+    sizes = []
+    
+    # Generate aggregates (clusters of 2-3 particles) around the center
+    for i in range(num_aggregates):
+        agg_size = np.random.normal(mean_agg_size, std_agg_size)
+        agg_size = np.clip(agg_size, min_agg_size, max_agg_size)
+
+        # Randomly position each aggregate center around the agglomerate center
+        agg_x, agg_y, agg_z, agg_sizes = create_aggregate(agglomerate_center, agg_size, perturbation_factor)
+
+        # Apply scaling to the positions for changing the shape of the agglomerate
+        agg_x = agg_x * scale_x
+        agg_y = agg_y * scale_y
+        agg_z = agg_z * scale_z
+
+        x.extend(agg_x.tolist())
+        y.extend(agg_y.tolist())
+        z.extend(agg_z.tolist())
+        sizes.extend(agg_sizes.tolist())
+
+    # Generate individual nanoparticles around the same agglomerate center
+    nano_x = agglomerate_center[0] + np.random.normal(0, clustering_factor * outer_scaling_factor, num_nanoparticles)
+    nano_y = agglomerate_center[1] + np.random.normal(0, clustering_factor * outer_scaling_factor, num_nanoparticles)
+    nano_z = agglomerate_center[2] + np.random.normal(0, clustering_factor * outer_scaling_factor, num_nanoparticles)
+
+    # Apply perturbation to make nanoparticles subrounded
+    nano_x, nano_y, nano_z = perturb_position(nano_x, nano_y, nano_z, perturbation_factor)
+
+    # Apply scaling to nanoparticle positions
+    nano_x = nano_x * scale_x
+    nano_y = nano_y * scale_y
+    nano_z = nano_z * scale_z
+
+    # Generate nanoparticle sizes
+    nano_sizes = np.random.normal(mean_nano_size, std_nano_size, num_nanoparticles)
+    nano_sizes = np.clip(nano_sizes, min_nano_size, max_nano_size)
+    nano_sizes_microns = nano_sizes / 1000  # Convert from nm to microns
+
+    # Add nanoparticle positions and sizes to the list
+    x.extend(nano_x.tolist())
+    y.extend(nano_y.tolist())
+    z.extend(nano_z.tolist())
+    sizes.extend(nano_sizes_microns.tolist())
+
+    # Convert lists to numpy arrays for visualization
+    x = np.array(x)
+    y = np.array(y)
+    z = np.array(z)
+    sizes = np.array(sizes)
+
+    # Step 4: Visualize the agglomerate with mixed nanoparticles and aggregates
+    mlab.figure(size=(800, 800))
+    mlab.points3d(x, y, z, sizes, scale_factor=1.0, mode='sphere')
+
+    # Add axes for 3D orientation
+    mlab.axes()
+
+    # Show the figure window for manual saving
+    print(f'Displaying image for perturbation factor: {perturbation_factor}')
+    mlab.show()  # Keep the window open for manual saving
+
+
+# In[ ]:
+
+
+
+
